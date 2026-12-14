@@ -62,11 +62,11 @@ st.write('Upload a steel sheet image to scan the defect')
 
 Upload = st.file_uploader('Upload image:', type = ['jpeg', 'png', 'bmp', 'jpg'])
 if Upload is not None:
-    image = Image.open(Upload)
+    image = Image.open(Upload).convert('RGB')
     st.image(image, caption='Uploaded Steel Image', width=250)
 
     if st.button('Scan'):
-        img_tensor = transform(image).unsqueeze(0)  # (1, 3, 200, 200) batch shape banane ke liye
+        img_tensor = transform(image).unsqueeze(0) 
         with torch.no_grad():
             outputs = model(img_tensor)
             _, predicted = torch.max(outputs, 1)
