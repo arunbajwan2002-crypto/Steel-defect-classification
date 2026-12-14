@@ -1,9 +1,42 @@
 import streamlit as st
+import torch.nn as nn
 import torch
+from torchvision import transforms
+from PIL import Image
 
-from deeplearn import steeldefect
+class steeldefect(nn.Module):
+    def __init__(self, num_classes = 6):
+        super(steeldefect, self).__init__()
 
-model = steeldefect(num_classes = 6)
+        self.features = nn.Sequential(
+            nn.Conv2d(in_channels = 3, out_channels = 16, kernel_size = 3, padding = 1),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size = 2, stride = 2),
+
+
+            nn.Conv2d(in_channels = 16, out_channels = 32, kernel_size = 3, padding = 1),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size = 2, stride = 2),
+
+
+            nn.Conv2d(in_channels = 32, out_channels = 64, kernel_size = 3, padding = 1),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size = 2, stride = 2)
+        )
+        self.classifier = nn.Sequential(
+            nn.Flatten(),
+            nn.Linear(64*25*25, 128),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+            nn.Linear(128, num_classes)
+        )
+
+    def forward(self, X):
+        X = self.features(X)
+        X = self.classifier(X)
+        return X
+
+model = steeldefect(num_classes=6)
 model.load_state_dict(torch.load('deeplearn.pth', map_location='cpu'))
 model.eval()
 st.set_page_config(page_title='NEU-DET image classifier', page_icon='')
